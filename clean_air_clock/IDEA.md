@@ -45,6 +45,8 @@ That is why the LEDs follow PM2.5 and not AQI.
 
 ## Wiring
 
+![Circuit diagram: three LEDs, each with a 220 ohm resistor, on GPIO 25, 26 and 27, sharing one GND rail](docs/circuit_diagram.png)
+
 ```
 GPIO 25 -- 220 ohm -- green LED  -- GND
 GPIO 26 -- 220 ohm -- yellow LED -- GND
