@@ -9,6 +9,7 @@
 
 constexpr char SETUP_SSID[] = "CleanAirClock-Setup";
 constexpr char SETUP_PASSWORD[] = "cleanair123";  // at least 8 characters
+constexpr char HOST_NAME[] = "cleanairclock";  // http://cleanairclock.local
 constexpr uint32_t SETUP_TIMEOUT_MS = 5UL * 60UL * 1000UL;
 
 WebServer server(80);
@@ -59,10 +60,12 @@ bool saveCredentials(const String &ssid, const String &password) {
 }
 
 constexpr char PAGE_START[] = R"html(<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Clean Air Clock setup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Clean Air Clock</title>
 <style>body{font:17px/1.5 system-ui,sans-serif;max-width:420px;margin:0 auto;padding:24px;background:#fff;color:#1d2433}
-label{display:block;margin-top:18px;font-weight:600}input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin-top:6px;border:1px solid #8a93a3;border-radius:8px}
-button{margin-top:26px;background:#17722f;border:0;color:#fff;font-weight:600}</style></head><body><h1>Clean Air Clock</h1>)html";
+h1{margin-bottom:8px}label{display:block;margin-top:18px;font-weight:600}input,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin-top:6px;border:1px solid #8a93a3;border-radius:8px}
+button{margin-top:26px;background:#17722f;border:0;color:#fff;font-weight:600}
+.big{border-radius:12px;padding:16px 20px;margin:16px 0}.big b{display:block;font-size:26px;line-height:1.25}.num{font-size:44px;font-weight:700;line-height:1.1}
+.green{background:#17722f;color:#fff}.yellow{background:#ffd23c}.red{background:#b3261e;color:#fff}.grey{background:#dfe3ea}small{color:#525c6d}</style></head><body><h1>Clean Air Clock</h1>)html";
 
 void sendPage(int status, const String &body) {
     server.send(status, "text/html; charset=utf-8", String(PAGE_START) + body + "</body></html>");
@@ -92,7 +95,8 @@ void handleSave() {
     }
 
     sendPage(200, "<p>Saved. Connecting to <b>" + htmlEscape(ssid) + "</b>.</p>"
-                  "<p>One LED stays on when it works. If the yellow LED blinks again after "
+                  "<p>One LED stays on when it works. Then go back to your home Wi-Fi and open "
+                  "<b>http://cleanairclock.local</b></p><p>If the yellow LED blinks again after "
                   "about a minute, join the setup Wi-Fi and check the password.</p>");
     Serial.println("Wi-Fi details saved, restarting");
     delay(1500);  // let the page reach the phone first

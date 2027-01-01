@@ -11,6 +11,8 @@
 - **Decision logic:** comparing the current value with a 24-hour average to choose a color
 - **Error handling:** showing a clear warning instead of trusting old data
 - **Keeping secrets safe:** keeping the Wi-Fi password out of the code and git
+- **User input:** reading coordinates and GeoJSON, and refusing bad input
+- **Live page:** showing data from the ESP32 in a browser
 - **Setup page:** hosting a small web page on the ESP32 and saving settings in flash
 
 ## Air quality
@@ -21,8 +23,6 @@
 
 ## Later versions
 
-- Showing live air quality on a web page
-- Handling user input, such as coordinates and GeoJSON
 - Reading a real dust sensor
 
 ## In one line

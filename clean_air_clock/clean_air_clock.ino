@@ -7,13 +7,16 @@
 //   GPIO 27 -> 220 ohm -> red LED    -> GND
 //
 // Wi-Fi: when the yellow LED blinks, join "CleanAirClock-Setup" on your phone and open
-// http://192.168.4.1. To change the Wi-Fi later, hold the BOOT button for 3 seconds.
+// http://192.168.4.1. Once connected, open http://cleanairclock.local to see the live data
+// and choose a place. To change the Wi-Fi later, hold the BOOT button for 3 seconds.
 
+#include <ESPmDNS.h>
 #include <HTTPClient.h>
 #include <NetworkClientSecure.h>
 #include <WiFi.h>
 
 #include "air_quality.h"
+#include "location.h"
 #include "wifi_setup.h"
 
 constexpr uint8_t GREEN_PIN = 25;
@@ -28,17 +31,19 @@ constexpr uint32_t CONNECT_LIMIT_MS = 45UL * 1000UL;  // then open the setup pag
 constexpr uint32_t HOLD_MS = 3000;
 constexpr uint16_t TIMEOUT_MS = 10000;
 
-// Kolkata. Change latitude and longitude for another place.
+// The two %.4f are filled in with the latitude and longitude.
 constexpr char API_URL[] =
     "https://air-quality-api.open-meteo.com/v1/air-quality"
-    "?latitude=22.5726&longitude=88.3639"
+    "?latitude=%.4f&longitude=%.4f"
     "&current=pm2_5,us_aqi&hourly=pm2_5"
-    "&past_hours=23&forecast_hours=1&timeformat=unixtime";
+    "&past_hours=23&forecast_hours=25&timeformat=unixtime&timezone=auto";
 
 AirData air;
+Location place;
 bool dataOk = false;      // did the last update work?
 bool triedOnce = false;   // has any update been attempted yet?
 uint32_t lastTryMs = 0;
+uint32_t lastGoodMs = 0;
 bool wasConnected = false;
 bool everConnected = false;
 bool setupMode = false;
@@ -71,7 +76,9 @@ bool updateAirData() {
     https.setConnectTimeout(TIMEOUT_MS);
     https.setTimeout(TIMEOUT_MS);
 
-    if (!https.begin(client, API_URL)) {
+    char url[300];
+    snprintf(url, sizeof(url), API_URL, place.lat, place.lon);
+    if (!https.begin(client, url)) {
         Serial.println("Could not start the request");
         return false;
     }
@@ -94,6 +101,7 @@ bool updateAirData() {
 
     Serial.printf("PM2.5: %.1f ug/m3 | 24h average: %.1f | US AQI: %d | %s\n",
                   air.pm25, air.average, air.usAqi, levelName(classify(air)));
+    lastGoodMs = millis();
     return true;
 }
 
@@ -107,6 +115,8 @@ void showStatus() {
     AirLevel level = classify(air);
     setLeds(level == AirLevel::Cleaner, level == AirLevel::Normal, level == AirLevel::Worse);
 }
+
+#include "live_page.h"
 
 // True once the BOOT button has been held for 3 seconds.
 bool bootButtonHeld() {
@@ -137,6 +147,7 @@ void setup() {
         return;
     }
 
+    loadLocation();
     Serial.printf("Connecting to Wi-Fi: %s\n", savedSsid.c_str());
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
@@ -159,6 +170,7 @@ void loop() {
             everConnected = true;
             Serial.print("Wi-Fi connected, IP address: ");
             Serial.println(WiFi.localIP());
+            startLivePage();
         } else {
             Serial.println("Wi-Fi lost, reconnecting...");
         }
@@ -166,10 +178,13 @@ void loop() {
 
     bool cannotConnect = !everConnected && millis() - connectStartMs > CONNECT_LIMIT_MS;
     if (cannotConnect || bootButtonHeld()) {
+        stopLivePage();
         Serial.println(cannotConnect ? "Could not connect to the saved Wi-Fi" : "BOOT button held");
         enterSetup();
         return;
     }
+
+    if (connected) server.handleClient();
 
     uint32_t waitMs = dataOk ? UPDATE_MS : RETRY_MS;
     if (connected && (!triedOnce || millis() - lastTryMs >= waitMs)) {

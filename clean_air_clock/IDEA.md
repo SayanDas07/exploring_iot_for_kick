@@ -58,7 +58,7 @@ One resistor per LED. The long leg faces the resistor, the short leg goes to GND
 Kolkata: latitude 22.5726, longitude 88.3639
 
 ```
-https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.5726&longitude=88.3639&current=pm2_5,us_aqi&hourly=pm2_5&past_hours=23&forecast_hours=1&timeformat=unixtime
+https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.5726&longitude=88.3639&current=pm2_5,us_aqi&hourly=pm2_5&past_hours=23&forecast_hours=25&timeformat=unixtime&timezone=auto
 ```
 
 ## Wi-Fi setup
@@ -69,6 +69,21 @@ https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.5726&longitude
 The details are saved on the ESP32 and never go into the code. To change them later,
 hold the BOOT button for 3 seconds while it is running.
 
+## Live page
+
+On the same Wi-Fi, open `http://cleanairclock.local` (or the IP address shown in Serial).
+The `.local` name doesn't work on every network. If it fails, use the IP address, and
+reserve it in the router's DHCP settings so it doesn't change.
+It shows PM2.5, the 24-hour average, the US AQI and the cleanest 3 hours in the next day.
+
+To change the place, paste one of these into the location box:
+
+- Coordinates: `22.5726, 88.3639` (latitude first)
+- GeoJSON, up to 4000 characters. An area uses its center, and if there are several
+  shapes, the first one is used.
+
+Anyone on the same Wi-Fi can open the page and change the location.
+
 ## Limits
 
 - It does not measure the air. It shows estimates from a model, not a sensor on your street.
@@ -78,15 +93,15 @@ hold the BOOT button for 3 seconds while it is running.
 
 ## Build plan
 
-Basic version:
+Done:
 
-- [ ] Test the three LEDs
-- [ ] Connect to Wi-Fi and print PM2.5 in Serial
-- [ ] Make the LEDs follow the data
+- [x] Test the three LEDs
+- [x] Connect to Wi-Fi and print PM2.5 in Serial
+- [x] Make the LEDs follow the data
+- [x] Wi-Fi setup page
+- [x] Live page with current PM2.5, AQI and the best time to go out
+- [x] Coordinates and GeoJSON input
 
 Later:
 
-- [ ] Web page with current PM2.5, AQI and the best time to go out
-- [ ] Enter other coordinates on the page
-- [ ] GeoJSON input
 - [ ] Real dust sensor (such as the PMS5003)
